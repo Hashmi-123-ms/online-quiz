@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+<h1>My results</h1>
+<p class="muted">Every quiz you've attempted, newest first.</p>
+
+{% if results %}
+<div class="card table-card">
+  <table class="table">
+    <thead>
+      <tr><th>Quiz</th><th>Score</th><th>Percentage</th><th>Date</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td><strong>{{ r.quiz.title }}</strong></td>
+        <td>{{ r.score }} / {{ r.total }}</td>
+        <td><span class="badge {% if r.passed %}badge-ok{% else %}badge-bad{% endif %}">{{ r.percentage }}%</span></td>
+        <td class="muted">{{ r.taken_at|date:"d M Y, h:i A" }}</td>
+        <td><a href="{% url 'result' r.pk %}">View →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <h2>No attempts yet</h2>
+  <p class="muted"><a href="{% url 'home' %}">Take your first quiz</a> to see results here.</p>
+</div>
+{% endif %}
+{% endblock %}

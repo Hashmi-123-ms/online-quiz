@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="quiz-head">
+  <div>
+    <a href="{% url 'home' %}" class="back">← All quizzes</a>
+    <h1>{{ quiz.title }}</h1>
+    <p class="muted">{{ quiz.description }}</p>
+  </div>
+  {% if quiz.time_limit %}
+  <div class="timer" id="timer" data-seconds="{{ quiz.time_limit }}">
+    <span class="timer-label">Time left</span>
+    <span class="timer-value" id="timer-value">--:--</span>
+  </div>
+  {% endif %}
+</div>
+
+<div class="progress-wrap">
+  <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+  <span class="progress-text" id="progress-text">0 / {{ questions|length }} answered</span>
+</div>
+
+<form method="post" id="quiz-form">
+  {% csrf_token %}
+  {% for question in questions %}
+  <fieldset class="card question">
+    <legend class="q-num">Question {{ forloop.counter }}</legend>
+    <p class="q-text">{{ question.text|linebreaksbr }}</p>
+    <div class="options">
+      {% for choice in question.choices.all %}
+      <label class="option">
+        <input type="radio" name="q{{ question.id }}" value="{{ choice.id }}">
+        <span class="option-letter">{% cycle 'A' 'B' 'C' 'D' 'E' 'F' %}</span>
+        <span class="option-text">{{ choice.text }}</span>
+      </label>
+      {% endfor %}
+      {% resetcycle %}
+    </div>
+  </fieldset>
+  {% endfor %}
+
+  <div class="submit-bar">
+    <span class="muted" id="unanswered-note"></span>
+    <button type="submit" class="btn btn-accent">Submit answers</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/quiz.js' %}"></script>{% endblock %}

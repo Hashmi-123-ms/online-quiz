@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Quizzes{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Hi {{ user.username }} 👋</h1>
+    <p class="muted">Pick a quiz, answer the questions and get your score instantly.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="stat-num">{{ quizzes|length }}</span><span class="stat-label">Quizzes</span></div>
+    <div class="stat"><span class="stat-num">{{ stats.attempts }}</span><span class="stat-label">Attempts</span></div>
+  </div>
+</section>
+
+<div class="grid">
+  {% for quiz in quizzes %}
+  <article class="card quiz-card">
+    <div class="quiz-card-top">
+      <span class="chip">{{ quiz.num_q }} question{{ quiz.num_q|pluralize }}</span>
+      {% if quiz.time_limit %}<span class="chip chip-soft">⏱ {{ quiz.time_limit }} min</span>{% endif %}
+    </div>
+    <h2>{{ quiz.title }}</h2>
+    <p class="muted">{{ quiz.description|truncatechars:110 }}</p>
+    <div class="quiz-card-bottom">
+      {% if quiz.best_score is not None %}
+        <span class="best">Best: <strong>{{ quiz.best_score }}/{{ quiz.num_q }}</strong></span>
+      {% else %}
+        <span class="best muted">Not attempted</span>
+      {% endif %}
+      <a href="{% url 'take_quiz' quiz.pk %}" class="btn btn-primary btn-sm">
+        {% if quiz.best_score is not None %}Retake{% else %}Start quiz{% endif %} →
+      </a>
+    </div>
+  </article>
+  {% empty %}
+  <div class="card empty">
+    <h2>No quizzes yet</h2>
+    <p class="muted">An admin can add quizzes from the <a href="{% url 'admin:index' %}">admin panel</a>.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

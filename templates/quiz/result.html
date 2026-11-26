@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Result · {{ result.quiz.title }}{% endblock %}
+{% block content %}
+<section class="card result-hero {% if result.passed %}is-pass{% else %}is-fail{% endif %}">
+  <div class="ring" style="--p: {{ result.percentage }}">
+    <span>{{ result.percentage }}%</span>
+  </div>
+  <div>
+    <p class="eyebrow">{{ result.quiz.title }}</p>
+    <h1>You scored {{ result.score }} out of {{ result.total }}</h1>
+    <p class="muted">
+      {% if result.percentage == 100 %}Perfect score! Brilliant work. 🎉
+      {% elif result.passed %}Well done — you passed!
+      {% else %}Keep practising — you'll get there.{% endif %}
+    </p>
+    <div class="actions">
+      <a href="{% url 'take_quiz' result.quiz.pk %}" class="btn btn-primary">Retake quiz</a>
+      <a href="{% url 'home' %}" class="btn btn-ghost">Back to quizzes</a>
+    </div>
+  </div>
+</section>
+
+<h2 class="section-title">Answer review</h2>
+{% for answer in answers %}
+<div class="card review {% if answer.is_correct %}ok{% else %}bad{% endif %}">
+  <div class="review-head">
+    <span class="q-num">Question {{ forloop.counter }}</span>
+    <span class="badge {% if answer.is_correct %}badge-ok{% else %}badge-bad{% endif %}">
+      {% if answer.is_correct %}✓ Correct{% elif answer.selected %}✗ Wrong{% else %}— Skipped{% endif %}
+    </span>
+  </div>
+  <p class="q-text">{{ answer.question.text|linebreaksbr }}</p>
+  <ul class="review-options">
+    {% for choice in answer.question.choices.all %}
+    <li class="{% if choice.is_correct %}correct{% elif choice.id == answer.selected_id %}wrong{% endif %}">
+      {{ choice.text }}
+      {% if choice.id == answer.selected_id %}<small>(your answer)</small>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endfor %}
+{% endblock %}
